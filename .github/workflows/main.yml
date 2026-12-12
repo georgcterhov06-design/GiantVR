@@ -1,5 +1,6 @@
 
 name: Build GiantVR
+# Artifact path follows mod_version in gradle.properties.
 
 on:
   workflow_dispatch:
