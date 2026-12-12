@@ -14,17 +14,19 @@ import ru.giantvr.GiantVR;
 import ru.giantvr.VivecraftPoseReader;
 
 /**
- * Third-person representation of Vivecraft players:
- * only head and both arms remain visible, scaled ten times and positioned
- * from the networked Vivecraft tracking pose.
+ * Third-person representation of Vivecraft players.
  *
- * The model's original state is restored after every render so vanilla
- * players and other entities are not affected by the temporary changes.
+ * Vivecraft supplies world-space tracking positions. Convert those positions
+ * to vanilla player-model units (16 model units per Minecraft block), but do
+ * not scale each individual part here. Scaling a part also scales its offset
+ * from the model origin; combining that with world-to-model conversion was
+ * the source of the extremely long arms and oversized head in 1.0.0.
+ *
+ * Whole-avatar scaling will be implemented as a separate, synchronized
+ * player-size feature so geometry, collision and interaction reach can agree.
  */
 @Mod.EventBusSubscriber(modid = GiantVR.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class GiantVRPlayerRenderer {
-    private static final float SCALE = 10.0F;
-
     private GiantVRPlayerRenderer() {}
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -37,8 +39,6 @@ public final class GiantVRPlayerRenderer {
         PlayerModel<?> model = event.getRenderer().getModel();
         ModelSnapshot snapshot = new ModelSnapshot(model);
 
-        // Hide everything except the head and the two arms (including their
-        // skin overlays). Legs/torso are hidden, not merely made transparent.
         model.body.visible = false;
         model.leftLeg.visible = false;
         model.rightLeg.visible = false;
@@ -70,11 +70,6 @@ public final class GiantVRPlayerRenderer {
         setTrackedPart(model.rightSleeve, pose.rightHandPosition(), pose.rightHandYaw(),
                 pose.rightHandPitch(), pose.rightHandRoll(), entityPos, bodyYawRadians);
 
-        scale(model.head); scale(model.hat);
-        scale(model.leftArm); scale(model.leftSleeve);
-        scale(model.rightArm); scale(model.rightSleeve);
-
-        // Save the original model state until the matching Post event.
         RenderStateStore.put(player, snapshot);
     }
 
@@ -82,15 +77,12 @@ public final class GiantVRPlayerRenderer {
     public static void onPost(RenderPlayerEvent.Post event) {
         if (!(event.getEntity() instanceof AbstractClientPlayer player)) return;
         ModelSnapshot snapshot = RenderStateStore.remove(player);
-        if (snapshot == null) return;
-        snapshot.restore();
+        if (snapshot != null) snapshot.restore();
     }
 
     private static void setTrackedPart(ModelPart part, Vec3 worldPos,
                                        double yawRadians, double pitchRadians, double rollRadians,
                                        Vec3 entityPos, float bodyYawRadians) {
-        // Convert the world-space tracking position into the player's body-local
-        // model coordinates. Vivecraft's yaw/pitch/roll values are already radians.
         Vec3 local = worldPos.subtract(entityPos).yRot(bodyYawRadians);
         part.setPos((float) (local.x * 16.0), (float) (-local.y * 16.0), (float) (-local.z * 16.0));
         part.yRot = (float) (yawRadians - bodyYawRadians);
@@ -98,16 +90,6 @@ public final class GiantVRPlayerRenderer {
         part.zRot = (float) rollRadians;
     }
 
-    private static void scale(ModelPart part) {
-        part.xScale = SCALE;
-        part.yScale = SCALE;
-        part.zScale = SCALE;
-    }
-
-    /**
-     * Render events are nested per player renderer call; keeping the snapshot
-     * per entity avoids leaking modified model-part values into later renders.
-     */
     private static final class RenderStateStore {
         private static final java.util.Map<AbstractClientPlayer, java.util.ArrayDeque<ModelSnapshot>> STATES =
                 new java.util.WeakHashMap<>();
