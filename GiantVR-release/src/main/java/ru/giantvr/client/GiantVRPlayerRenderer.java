@@ -19,7 +19,6 @@ import ru.giantvr.VivecraftPoseReader;
  */
 @Mod.EventBusSubscriber(modid = GiantVR.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class GiantVRPlayerRenderer {
-    private static final float PALM_LENGTH_SCALE = 0.34F;
 
     private GiantVRPlayerRenderer() {}
 
@@ -45,8 +44,7 @@ public final class GiantVRPlayerRenderer {
 
         model.head.visible = true;
         model.hat.visible = true;
-        model.leftArm.visible = true;
-        model.rightArm.visible = true;
+        // Hands are rendered as independent palm meshes by GiantVRHandRenderer.\n        // Hiding vanilla arms prevents shoulder-attached geometry.
 
         Vec3 entityPos = player.getPosition(event.getPartialTick());
         float bodyYawDegrees = Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot);
@@ -57,20 +55,7 @@ public final class GiantVRPlayerRenderer {
         setTrackedPart(model.hat, pose.headPosition(), pose.headYaw(), pose.headPitch(),
                 pose.headRoll(), entityPos, bodyYawRadians);
 
-        setTrackedPart(model.leftArm, pose.leftHandPosition(), pose.leftHandYaw(),
-                pose.leftHandPitch(), pose.leftHandRoll(), entityPos, bodyYawRadians);
-        setTrackedPart(model.rightArm, pose.rightHandPosition(), pose.rightHandYaw(),
-                pose.rightHandPitch(), pose.rightHandRoll(), entityPos, bodyYawRadians);
-
-        // Vanilla arm geometry is 4x12x4 model units. Compress its length to
-        // approximately a 4x4x4 palm while retaining the player's skin texture.
-        model.leftArm.xScale = 1.0F;
-        model.leftArm.yScale = PALM_LENGTH_SCALE;
-        model.leftArm.zScale = 1.0F;
-        model.rightArm.xScale = 1.0F;
-        model.rightArm.yScale = PALM_LENGTH_SCALE;
-        model.rightArm.zScale = 1.0F;
-
+        model.leftArm.visible = false;\n        model.rightArm.visible = false;\n
         RenderStateStore.put(player, snapshot);
     }
 
