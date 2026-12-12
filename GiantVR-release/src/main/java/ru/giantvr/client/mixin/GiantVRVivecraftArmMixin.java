@@ -32,9 +32,12 @@ public abstract class GiantVRVivecraftArmMixin {
     @Inject(method = "renderLeftHand", at = @At("HEAD"), cancellable = true, remap = false)
     private void giantvr$renderLeftPalm(PoseStack poseStack, MultiBufferSource buffer,
                                         int packedLight, AbstractClientPlayer player, CallbackInfo ci) {
+        poseStack.pushPose();
+        poseStack.scale(2.5F, 2.5F, 2.5F); // Compensate Vivecraft's 0.4 first-person arm scale.
         GiantVRHandRenderer.drawPalmInCurrentTransform(
                 poseStack, buffer, packedLight, player.getSkinTextureLocation(),
                 Vec3.ZERO, 0.0D, 0.0D, 0.0D);
+        poseStack.popPose();
         ci.cancel();
     }
 }
