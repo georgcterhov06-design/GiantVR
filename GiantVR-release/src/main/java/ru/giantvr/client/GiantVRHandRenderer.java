@@ -97,6 +97,11 @@ public final class GiantVRHandRenderer {
         stack.pushPose();
         stack.translate(pos.x, pos.y, pos.z);
         stack.mulPose(new Quaternionf().rotationYXZ((float) yaw, (float) pitch, (float) roll));
+        // Align the mesh's local palm axes with the Touch Plus controller grip:
+        // tip the hand 90 degrees forward, then turn it 90 degrees to the left.
+        // This mesh-local correction does not alter head or controller tracking.
+        stack.mulPose(new Quaternionf().rotationX((float) Math.toRadians(90.0D)));
+        stack.mulPose(new Quaternionf().rotationY((float) Math.toRadians(-90.0D)));
         Matrix4f matrix = stack.last().pose();
         VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
         float u = 46.5F / 64.0F, v = 22.5F / 64.0F;
