@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="giantvr"
-version="1.0.6"
+version="1.0.7"
 displayName="GiantVR"
 authors="GiantVR"
 description='''Shows a tracked VR head and two controller-following palm-like hands without a torso or legs. Requires Vivecraft for Forge 1.20.1.'''
