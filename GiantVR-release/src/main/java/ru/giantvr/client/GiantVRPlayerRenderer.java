@@ -44,7 +44,8 @@ public final class GiantVRPlayerRenderer {
 
         model.head.visible = true;
         model.hat.visible = true;
-        // Hands are rendered as independent palm meshes by GiantVRHandRenderer.\n        // Hiding vanilla arms prevents shoulder-attached geometry.
+        // Hands are rendered as independent palm meshes by GiantVRHandRenderer.
+        // Hiding vanilla arms prevents shoulder-attached geometry.
 
         Vec3 entityPos = player.getPosition(event.getPartialTick());
         float bodyYawDegrees = Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot);
@@ -55,7 +56,9 @@ public final class GiantVRPlayerRenderer {
         setTrackedPart(model.hat, pose.headPosition(), pose.headYaw(), pose.headPitch(),
                 pose.headRoll(), entityPos, bodyYawRadians);
 
-        model.leftArm.visible = false;\n        model.rightArm.visible = false;\n
+        model.leftArm.visible = false;
+        model.rightArm.visible = false;
+
         RenderStateStore.put(player, snapshot);
     }
 
