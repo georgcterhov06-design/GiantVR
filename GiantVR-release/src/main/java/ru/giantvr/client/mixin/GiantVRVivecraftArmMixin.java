@@ -13,16 +13,17 @@ import ru.giantvr.client.GiantVRHandRenderer;
 
 /**
  * Replaces Vivecraft's shoulder-attached first-person arm mesh with a compact palm.
- * Vivecraft has already positioned the pose stack for the tracked controller.
+ * Some Vivecraft builds use different internal method names; the independent
+ * RenderHandEvent renderer remains the primary first-person path in those builds.
  */
 @Mixin(value = VRArmRenderer.class, remap = false)
 public abstract class GiantVRVivecraftArmMixin {
-    @Inject(method = "renderRightHand", at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(method = "renderRightHand", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void giantvr$renderRightPalm(PoseStack poseStack, MultiBufferSource buffer,
                                          int packedLight, AbstractClientPlayer player, CallbackInfo ci) {
         poseStack.pushPose();
-        poseStack.translate(-5.0F / 16.0F, 2.0F / 16.0F, 0.0F); // Match the vanilla right-arm pivot.
-        poseStack.scale(2.5F, 2.5F, 2.5F); // Compensate Vivecraft's 0.4 arm scale.
+        poseStack.translate(-5.0F / 16.0F, 2.0F / 16.0F, 0.0F);
+        poseStack.scale(2.5F, 2.5F, 2.5F);
         GiantVRHandRenderer.drawPalmInCurrentTransform(
                 poseStack, buffer, packedLight, player.getSkinTextureLocation(),
                 Vec3.ZERO, 0.0D, 0.0D, 0.0D);
@@ -30,12 +31,12 @@ public abstract class GiantVRVivecraftArmMixin {
         ci.cancel();
     }
 
-    @Inject(method = "renderLeftHand", at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(method = "renderLeftHand", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void giantvr$renderLeftPalm(PoseStack poseStack, MultiBufferSource buffer,
                                         int packedLight, AbstractClientPlayer player, CallbackInfo ci) {
         poseStack.pushPose();
-        poseStack.translate(5.0F / 16.0F, 2.0F / 16.0F, 0.0F); // Match the vanilla left-arm pivot.
-        poseStack.scale(2.5F, 2.5F, 2.5F); // Compensate Vivecraft's 0.4 arm scale.
+        poseStack.translate(5.0F / 16.0F, 2.0F / 16.0F, 0.0F);
+        poseStack.scale(2.5F, 2.5F, 2.5F);
         GiantVRHandRenderer.drawPalmInCurrentTransform(
                 poseStack, buffer, packedLight, player.getSkinTextureLocation(),
                 Vec3.ZERO, 0.0D, 0.0D, 0.0D);
