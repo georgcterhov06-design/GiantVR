@@ -28,7 +28,7 @@ import ru.giantvr.VivecraftPoseReader;
  * Unlike compressed vanilla arms, these meshes have no shoulder/arm pivot.
  */
 @Mod.EventBusSubscriber(modid = GiantVR.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public final class GiantVRHandRenderer {
+public final class GiantVRHandRenderer {\n    // Build validation checkpoint after renderer source repair.
     private static final float HALF_X = 0.115F;
     private static final float HALF_Y = 0.065F;
     private static final float HALF_Z = 0.15F;
