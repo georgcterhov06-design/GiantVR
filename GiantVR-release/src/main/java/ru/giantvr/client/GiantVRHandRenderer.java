@@ -99,15 +99,32 @@ public final class GiantVRHandRenderer {
         stack.mulPose(new Quaternionf().rotationYXZ((float) yaw, (float) pitch, (float) roll));
         Matrix4f matrix = stack.last().pose();
         VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
-        // Sample an opaque base-layer arm texel. The texture center can be transparent on player skins.
         float u = 46.5F / 64.0F, v = 22.5F / 64.0F;
-        face(out, matrix, light, u, v,  -HALF_X,-HALF_Y,-HALF_Z, HALF_X,-HALF_Y,-HALF_Z, HALF_X,HALF_Y,-HALF_Z, -HALF_X,HALF_Y,-HALF_Z, 0,0,-1);
-        face(out, matrix, light, u, v,  HALF_X,-HALF_Y, HALF_Z, -HALF_X,-HALF_Y, HALF_Z, -HALF_X,HALF_Y, HALF_Z, HALF_X,HALF_Y, HALF_Z, 0,0,1);
-        face(out, matrix, light, u, v,  -HALF_X,-HALF_Y, HALF_Z, -HALF_X,-HALF_Y,-HALF_Z, -HALF_X,HALF_Y,-HALF_Z, -HALF_X,HALF_Y, HALF_Z, -1,0,0);
-        face(out, matrix, light, u, v,  HALF_X,-HALF_Y,-HALF_Z, HALF_X,-HALF_Y, HALF_Z, HALF_X,HALF_Y, HALF_Z, HALF_X,HALF_Y,-HALF_Z, 1,0,0);
-        face(out, matrix, light, u, v, -HALF_X, HALF_Y,-HALF_Z, HALF_X, HALF_Y,-HALF_Z, HALF_X, HALF_Y, HALF_Z, -HALF_X, HALF_Y, HALF_Z, 0,1,0);
-        face(out, matrix, light, u, v, -HALF_X,-HALF_Y, HALF_Z, HALF_X,-HALF_Y, HALF_Z, HALF_X,-HALF_Y,-HALF_Z, -HALF_X,-HALF_Y,-HALF_Z, 0,-1,0);
+
+        // Palm: broad base, with fingers extending from the front edge.
+        cuboid(out, matrix, light, u, v, -0.105F,-0.045F,-0.015F, 0.105F,0.045F,0.155F);
+        // Four separate fingers. Slightly varied lengths create a recognizable hand silhouette.
+        cuboid(out, matrix, light, u, v, -0.092F,-0.035F,-0.105F, -0.050F,0.035F,0.005F);
+        cuboid(out, matrix, light, u, v, -0.043F,-0.038F,-0.125F,  0.000F,0.038F,0.005F);
+        cuboid(out, matrix, light, u, v,  0.007F,-0.037F,-0.115F,  0.050F,0.037F,0.005F);
+        cuboid(out, matrix, light, u, v,  0.057F,-0.032F,-0.085F,  0.098F,0.032F,0.005F);
+        // Thumb angled away from the palm.
+        stack.pushPose();
+        stack.translate(-0.105F, 0.0F, 0.095F);
+        stack.mulPose(new Quaternionf().rotationY((float)Math.toRadians(-38.0)));
+        cuboid(out, stack.last().pose(), light, u, v, -0.040F,-0.035F,-0.075F, 0.040F,0.035F,0.045F);
         stack.popPose();
+        stack.popPose();
+    }
+
+    private static void cuboid(VertexConsumer out, Matrix4f m, int light, float u, float v,
+                               float x1,float y1,float z1,float x2,float y2,float z2) {
+        face(out,m,light,u,v, x1,y1,z1, x2,y1,z1, x2,y2,z1, x1,y2,z1, 0,0,-1);
+        face(out,m,light,u,v, x2,y1,z2, x1,y1,z2, x1,y2,z2, x2,y2,z2, 0,0,1);
+        face(out,m,light,u,v, x1,y1,z2, x1,y1,z1, x1,y2,z1, x1,y2,z2, -1,0,0);
+        face(out,m,light,u,v, x2,y1,z1, x2,y1,z2, x2,y2,z2, x2,y2,z1, 1,0,0);
+        face(out,m,light,u,v, x1,y2,z1, x2,y2,z1, x2,y2,z2, x1,y2,z2, 0,1,0);
+        face(out,m,light,u,v, x1,y1,z2, x2,y1,z2, x2,y1,z1, x1,y1,z1, 0,-1,0);
     }
 
     private static void face(VertexConsumer out, Matrix4f m, int light, float u, float v,
@@ -125,4 +142,5 @@ public final class GiantVRHandRenderer {
         out.vertex(m,x,y,z).color(255,255,255,255).uv(u,v)
                 .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx,ny,nz).endVertex();
     }
+
 }
