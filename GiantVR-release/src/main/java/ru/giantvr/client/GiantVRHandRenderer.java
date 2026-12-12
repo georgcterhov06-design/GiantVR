@@ -99,8 +99,8 @@ public final class GiantVRHandRenderer {
         stack.mulPose(new Quaternionf().rotationYXZ((float) yaw, (float) pitch, (float) roll));
         Matrix4f matrix = stack.last().pose();
         VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
-        // Sample a neutral skin-texture texel; the cube is independent from the arm model.
-        float u = 0.5F, v = 0.5F;
+        // Sample an opaque base-layer arm texel. The texture center can be transparent on player skins.
+        float u = 46.5F / 64.0F, v = 22.5F / 64.0F;
         face(out, matrix, light, u, v,  -HALF_X,-HALF_Y,-HALF_Z, HALF_X,-HALF_Y,-HALF_Z, HALF_X,HALF_Y,-HALF_Z, -HALF_X,HALF_Y,-HALF_Z, 0,0,-1);
         face(out, matrix, light, u, v,  HALF_X,-HALF_Y, HALF_Z, -HALF_X,-HALF_Y, HALF_Z, -HALF_X,HALF_Y, HALF_Z, HALF_X,HALF_Y, HALF_Z, 0,0,1);
         face(out, matrix, light, u, v,  -HALF_X,-HALF_Y, HALF_Z, -HALF_X,-HALF_Y,-HALF_Z, -HALF_X,HALF_Y,-HALF_Z, -HALF_X,HALF_Y, HALF_Z, -1,0,0);
