@@ -29,7 +29,6 @@ import ru.giantvr.VivecraftPoseReader;
  */
 @Mod.EventBusSubscriber(modid = GiantVR.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class GiantVRHandRenderer {
-    // Build validation checkpoint after renderer source repair.
     private static final float HALF_X = 0.115F;
     private static final float HALF_Y = 0.065F;
     private static final float HALF_Z = 0.15F;
@@ -39,7 +38,8 @@ public final class GiantVRHandRenderer {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void renderThirdPersonHands(RenderPlayerEvent.Post event) {
         if (!(event.getEntity() instanceof AbstractClientPlayer player)) return;
-        VivecraftPoseReader.TrackedPose pose = VivecraftPoseReader.read(player);
+        VivecraftPoseReader.TrackedPose pose = player == Minecraft.getInstance().player
+                ? readLocalRenderPose() : VivecraftPoseReader.read(player);
         if (pose == null) return;
 
         Vec3 entityPos = player.getPosition(event.getPartialTick());
@@ -48,9 +48,9 @@ public final class GiantVRHandRenderer {
         Vec3 right = pose.rightHandPosition().subtract(entityPos).yRot(bodyYaw);
         ResourceLocation skin = event.getRenderer().getTextureLocation(player);
 
-        drawPalm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(),
+        drawPalmInCurrentTransform(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(),
                 skin, left, pose.leftHandYaw() - bodyYaw, pose.leftHandPitch(), pose.leftHandRoll());
-        drawPalm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(),
+        drawPalmInCurrentTransform(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(),
                 skin, right, pose.rightHandYaw() - bodyYaw, pose.rightHandPitch(), pose.rightHandRoll());
     }
 
@@ -70,11 +70,11 @@ public final class GiantVRHandRenderer {
         event.setCanceled(true);
         Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
         Vec3 relative = hand.getPos().subtract(camera);
-        drawPalm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(),
+        drawPalmInCurrentTransform(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(),
                 mc.player.getSkinTextureLocation(), relative, hand.getYaw(), hand.getPitch(), hand.getRoll());
     }
 
-    private static void drawPalm(PoseStack stack, net.minecraft.client.renderer.MultiBufferSource buffers,
+    public static void drawPalmInCurrentTransform(PoseStack stack, net.minecraft.client.renderer.MultiBufferSource buffers,
                                  int light, ResourceLocation texture, Vec3 pos,
                                  double yaw, double pitch, double roll) {
         stack.pushPose();
