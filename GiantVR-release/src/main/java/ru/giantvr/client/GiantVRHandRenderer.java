@@ -38,8 +38,7 @@ public final class GiantVRHandRenderer {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void renderThirdPersonHands(RenderPlayerEvent.Post event) {
         if (!(event.getEntity() instanceof AbstractClientPlayer player)) return;
-        VivecraftPoseReader.TrackedPose pose = player == Minecraft.getInstance().player
-                ? readLocalRenderPose() : VivecraftPoseReader.read(player);
+        VivecraftPoseReader.TrackedPose pose = getRenderPose(player);
         if (pose == null) return;
 
         Vec3 entityPos = player.getPosition(event.getPartialTick());
@@ -52,6 +51,11 @@ public final class GiantVRHandRenderer {
                 skin, left, pose.leftHandYaw() - bodyYaw, pose.leftHandPitch(), pose.leftHandRoll());
         drawPalmInCurrentTransform(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(),
                 skin, right, pose.rightHandYaw() - bodyYaw, pose.rightHandPitch(), pose.rightHandRoll());
+    }
+
+    public static VivecraftPoseReader.TrackedPose getRenderPose(AbstractClientPlayer player) {
+        return player == Minecraft.getInstance().player
+                ? readLocalRenderPose() : VivecraftPoseReader.read(player);
     }
 
     private static VivecraftPoseReader.TrackedPose readLocalRenderPose() {
