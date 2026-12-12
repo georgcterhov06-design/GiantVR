@@ -4,7 +4,8 @@
   "package": "ru.giantvr.client.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
-    "GiantVRVivecraftArmMixin"
+    "GiantVRVivecraftArmMixin",
+    "GiantVRPlayerHeadPoseMixin"
   ],
   "injectors": {
     "defaultRequire": 1
