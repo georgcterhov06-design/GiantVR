@@ -14,11 +14,13 @@ import ru.giantvr.GiantVR;
 import ru.giantvr.VivecraftPoseReader;
 
 /**
- * Hides the standard Minecraft body and keeps only the Vivecraft-tracked head.
- * Dedicated palm meshes are rendered separately by the GiantVR hand renderer.
+ * GiantVR third-person avatar: a tracked head and two tracked palm-like hands.
+ * The torso, legs, full arms and clothing overlays are intentionally hidden.
  */
 @Mod.EventBusSubscriber(modid = GiantVR.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class GiantVRPlayerRenderer {
+    private static final float PALM_LENGTH_SCALE = 0.34F;
+
     private GiantVRPlayerRenderer() {}
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -31,21 +33,20 @@ public final class GiantVRPlayerRenderer {
         PlayerModel<?> model = event.getRenderer().getModel();
         ModelSnapshot snapshot = new ModelSnapshot(model);
 
-        // GiantVR avatar silhouette: tracked head only. Hide torso, legs,
-        // vanilla arms and all clothing overlays.
+        // Only the tracked head and compact hand meshes remain visible.
         model.body.visible = false;
         model.leftLeg.visible = false;
         model.rightLeg.visible = false;
         model.jacket.visible = false;
         model.leftPants.visible = false;
         model.rightPants.visible = false;
-        model.leftArm.visible = false;
-        model.rightArm.visible = false;
         model.leftSleeve.visible = false;
         model.rightSleeve.visible = false;
 
         model.head.visible = true;
         model.hat.visible = true;
+        model.leftArm.visible = true;
+        model.rightArm.visible = true;
 
         Vec3 entityPos = player.getPosition(event.getPartialTick());
         float bodyYawDegrees = Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot);
@@ -55,6 +56,20 @@ public final class GiantVRPlayerRenderer {
                 pose.headRoll(), entityPos, bodyYawRadians);
         setTrackedPart(model.hat, pose.headPosition(), pose.headYaw(), pose.headPitch(),
                 pose.headRoll(), entityPos, bodyYawRadians);
+
+        setTrackedPart(model.leftArm, pose.leftHandPosition(), pose.leftHandYaw(),
+                pose.leftHandPitch(), pose.leftHandRoll(), entityPos, bodyYawRadians);
+        setTrackedPart(model.rightArm, pose.rightHandPosition(), pose.rightHandYaw(),
+                pose.rightHandPitch(), pose.rightHandRoll(), entityPos, bodyYawRadians);
+
+        // Vanilla arm geometry is 4x12x4 model units. Compress its length to
+        // approximately a 4x4x4 palm while retaining the player's skin texture.
+        model.leftArm.xScale = 1.0F;
+        model.leftArm.yScale = PALM_LENGTH_SCALE;
+        model.leftArm.zScale = 1.0F;
+        model.rightArm.xScale = 1.0F;
+        model.rightArm.yScale = PALM_LENGTH_SCALE;
+        model.rightArm.zScale = 1.0F;
 
         RenderStateStore.put(player, snapshot);
     }
