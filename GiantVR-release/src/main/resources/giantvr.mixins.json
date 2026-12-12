@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "ru.giantvr.client.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "GiantVRVivecraftArmMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
