@@ -14,16 +14,8 @@ import ru.giantvr.GiantVR;
 import ru.giantvr.VivecraftPoseReader;
 
 /**
- * Third-person representation of Vivecraft players.
- *
- * Vivecraft supplies world-space tracking positions. Convert those positions
- * to vanilla player-model units (16 model units per Minecraft block), but do
- * not scale each individual part here. Scaling a part also scales its offset
- * from the model origin; combining that with world-to-model conversion was
- * the source of the extremely long arms and oversized head in 1.0.0.
- *
- * Whole-avatar scaling will be implemented as a separate, synchronized
- * player-size feature so geometry, collision and interaction reach can agree.
+ * Hides the standard Minecraft body and keeps only the Vivecraft-tracked head.
+ * Dedicated palm meshes are rendered separately by the GiantVR hand renderer.
  */
 @Mod.EventBusSubscriber(modid = GiantVR.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class GiantVRPlayerRenderer {
@@ -39,21 +31,21 @@ public final class GiantVRPlayerRenderer {
         PlayerModel<?> model = event.getRenderer().getModel();
         ModelSnapshot snapshot = new ModelSnapshot(model);
 
-        // Keep the normal torso and legs visible; only the tracked head and arms
-        // are repositioned. Hiding these parts made the avatar appear headless/legless.
-        model.body.visible = true;
-        model.leftLeg.visible = true;
-        model.rightLeg.visible = true;
-        model.jacket.visible = true;
-        model.leftPants.visible = true;
-        model.rightPants.visible = true;
+        // GiantVR avatar silhouette: tracked head only. Hide torso, legs,
+        // vanilla arms and all clothing overlays.
+        model.body.visible = false;
+        model.leftLeg.visible = false;
+        model.rightLeg.visible = false;
+        model.jacket.visible = false;
+        model.leftPants.visible = false;
+        model.rightPants.visible = false;
+        model.leftArm.visible = false;
+        model.rightArm.visible = false;
+        model.leftSleeve.visible = false;
+        model.rightSleeve.visible = false;
 
         model.head.visible = true;
         model.hat.visible = true;
-        model.leftArm.visible = true;
-        model.rightArm.visible = true;
-        model.leftSleeve.visible = true;
-        model.rightSleeve.visible = true;
 
         Vec3 entityPos = player.getPosition(event.getPartialTick());
         float bodyYawDegrees = Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot);
@@ -63,14 +55,6 @@ public final class GiantVRPlayerRenderer {
                 pose.headRoll(), entityPos, bodyYawRadians);
         setTrackedPart(model.hat, pose.headPosition(), pose.headYaw(), pose.headPitch(),
                 pose.headRoll(), entityPos, bodyYawRadians);
-        setTrackedPart(model.leftArm, pose.leftHandPosition(), pose.leftHandYaw(),
-                pose.leftHandPitch(), pose.leftHandRoll(), entityPos, bodyYawRadians);
-        setTrackedPart(model.leftSleeve, pose.leftHandPosition(), pose.leftHandYaw(),
-                pose.leftHandPitch(), pose.leftHandRoll(), entityPos, bodyYawRadians);
-        setTrackedPart(model.rightArm, pose.rightHandPosition(), pose.rightHandYaw(),
-                pose.rightHandPitch(), pose.rightHandRoll(), entityPos, bodyYawRadians);
-        setTrackedPart(model.rightSleeve, pose.rightHandPosition(), pose.rightHandYaw(),
-                pose.rightHandPitch(), pose.rightHandRoll(), entityPos, bodyYawRadians);
 
         RenderStateStore.put(player, snapshot);
     }
