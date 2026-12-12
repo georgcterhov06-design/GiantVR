@@ -54,6 +54,19 @@ public final class GiantVRHandRenderer {
                 skin, right, pose.rightHandYaw() - bodyYaw, pose.rightHandPitch(), pose.rightHandRoll());
     }
 
+    private static VivecraftPoseReader.TrackedPose readLocalRenderPose() {
+        VRPose pose = VRClientAPI.instance().getWorldRenderPose();
+        if (pose == null || pose.getHead() == null) return null;
+        VRBodyPartData head = pose.getHead();
+        VRBodyPartData left = pose.isLeftHanded() ? pose.getMainHand() : pose.getOffHand();
+        VRBodyPartData right = pose.isLeftHanded() ? pose.getOffHand() : pose.getMainHand();
+        if (left == null || right == null) return null;
+        return new VivecraftPoseReader.TrackedPose(
+                head.getPos(), head.getYaw(), head.getPitch(), head.getRoll(),
+                left.getPos(), left.getYaw(), left.getPitch(), left.getRoll(),
+                right.getPos(), right.getYaw(), right.getPitch(), right.getRoll());
+    }
+
     /**
      * Fallback for first-person render pipelines which dispatch Forge's RenderHandEvent.
      * Vivecraft may use its own VRArmRenderer instead; that path is handled separately if needed.
