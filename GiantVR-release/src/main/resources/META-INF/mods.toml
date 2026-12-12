@@ -7,7 +7,7 @@ modId="giantvr"
 version="1.0.0"
 displayName="GiantVR"
 authors="GiantVR"
-description='''Adds a ten-times enlarged VR avatar with a tracked head and two controller-driven arms. Requires Vivecraft for Forge 1.20.1.'''
+description='''Shows a tracked VR head and two controller-following palm-like hands without a torso or legs. Requires Vivecraft for Forge 1.20.1.'''
 
 [[dependencies.giantvr]]
 modId="forge"
