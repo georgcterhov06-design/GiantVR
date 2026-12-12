@@ -26,7 +26,7 @@ public final class GiantVRPlayerRenderer {
     public static void onPre(RenderPlayerEvent.Pre event) {
         if (!(event.getEntity() instanceof AbstractClientPlayer player)) return;
 
-        VivecraftPoseReader.TrackedPose pose = VivecraftPoseReader.read(player);
+        VivecraftPoseReader.TrackedPose pose = GiantVRHandRenderer.getRenderPose(player);
         if (pose == null) return;
 
         PlayerModel<?> model = event.getRenderer().getModel();
