@@ -39,12 +39,14 @@ public final class GiantVRPlayerRenderer {
         PlayerModel<?> model = event.getRenderer().getModel();
         ModelSnapshot snapshot = new ModelSnapshot(model);
 
-        model.body.visible = false;
-        model.leftLeg.visible = false;
-        model.rightLeg.visible = false;
-        model.jacket.visible = false;
-        model.leftPants.visible = false;
-        model.rightPants.visible = false;
+        // Keep the normal torso and legs visible; only the tracked head and arms
+        // are repositioned. Hiding these parts made the avatar appear headless/legless.
+        model.body.visible = true;
+        model.leftLeg.visible = true;
+        model.rightLeg.visible = true;
+        model.jacket.visible = true;
+        model.leftPants.visible = true;
+        model.rightPants.visible = true;
 
         model.head.visible = true;
         model.hat.visible = true;
