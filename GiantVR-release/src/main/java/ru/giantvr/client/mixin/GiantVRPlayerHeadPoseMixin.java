@@ -19,7 +19,7 @@ import ru.giantvr.client.GiantVRHandRenderer;
  */
 @Mixin(HumanoidModel.class)
 public abstract class GiantVRPlayerHeadPoseMixin {
-    @Inject(method = "setupAnim", at = @At("TAIL"))
+    @Inject(method = "setupAnim", at = @At("TAIL"), remap = false)
     private void giantvr$applyTrackedHeadPose(LivingEntity entity,
                                                float limbSwing, float limbSwingAmount,
                                                float ageInTicks, float netHeadYaw,
