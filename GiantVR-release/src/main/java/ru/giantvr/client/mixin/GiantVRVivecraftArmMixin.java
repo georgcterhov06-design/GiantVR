@@ -21,7 +21,8 @@ public abstract class GiantVRVivecraftArmMixin {
     private void giantvr$renderRightPalm(PoseStack poseStack, MultiBufferSource buffer,
                                          int packedLight, AbstractClientPlayer player, CallbackInfo ci) {
         poseStack.pushPose();
-        poseStack.scale(2.5F, 2.5F, 2.5F); // Vivecraft scales its first-person arm renderer to 0.4.
+        poseStack.translate(-5.0F / 16.0F, 2.0F / 16.0F, 0.0F); // Match the vanilla right-arm pivot.
+        poseStack.scale(2.5F, 2.5F, 2.5F); // Compensate Vivecraft's 0.4 arm scale.
         GiantVRHandRenderer.drawPalmInCurrentTransform(
                 poseStack, buffer, packedLight, player.getSkinTextureLocation(),
                 Vec3.ZERO, 0.0D, 0.0D, 0.0D);
@@ -33,7 +34,8 @@ public abstract class GiantVRVivecraftArmMixin {
     private void giantvr$renderLeftPalm(PoseStack poseStack, MultiBufferSource buffer,
                                         int packedLight, AbstractClientPlayer player, CallbackInfo ci) {
         poseStack.pushPose();
-        poseStack.scale(2.5F, 2.5F, 2.5F); // Compensate Vivecraft's 0.4 first-person arm scale.
+        poseStack.translate(5.0F / 16.0F, 2.0F / 16.0F, 0.0F); // Match the vanilla left-arm pivot.
+        poseStack.scale(2.5F, 2.5F, 2.5F); // Compensate Vivecraft's 0.4 arm scale.
         GiantVRHandRenderer.drawPalmInCurrentTransform(
                 poseStack, buffer, packedLight, player.getSkinTextureLocation(),
                 Vec3.ZERO, 0.0D, 0.0D, 0.0D);
